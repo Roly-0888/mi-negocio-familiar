@@ -143,6 +143,28 @@ h2{font-size:18px;margin:0 0 12px}
 </form>
 </section>
 
+ 
+<section class="card">
+<h2>📦 Inventario de productos</h2>
+
+<form id="productForm">
+<input id="productName" placeholder="Nombre del producto" required>
+
+<input id="productCost" type="number" min="0.01" step="0.01" placeholder="Costo de elaboración o compra (CUP)" required>
+
+<input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Precio de venta (CUP)" required>
+
+<input id="productStock" type="number" min="0" step="1" placeholder="Cantidad disponible" required>
+
+<button type="submit">Guardar producto</button>
+</form>
+
+<h3>Productos registrados</h3>
+<div id="productList">
+<small>Aún no hay productos.</small>
+</div>
+ </section>
+ 
 <section class="card">
 <h2>Historial de movimientos</h2>
 <div id="list"><small>Aún no hay movimientos.</small></div>
@@ -168,6 +190,16 @@ try{
  records=[];
 }
 
+ const PRODUCT_KEY="negocio_productos_v1";
+let products=[];
+
+try{
+ products=JSON.parse(localStorage.getItem(PRODUCT_KEY)||"[]");
+ if(!Array.isArray(products))products=[];
+}catch(e){
+ products=[];
+ }
+ 
 const $=id=>document.getElementById(id);
 $("date").value=new Date().toISOString().slice(0,10);
 
@@ -279,10 +311,132 @@ $("form").addEventListener("submit",e=>{
  $("amount").value="";
  alert("Movimiento guardado correctamente.");
 });
+function saveProducts(){
+ localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+ renderProducts();
+}
+
+
+function renderProducts(){
+ const list=$("productList");
+ list.innerHTML="";
+
+ if(!products.length){
+  list.innerHTML="<small>Aún no hay productos.</small>";
+  return;
+ }
+
+ products.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const info=document.createElement("div");
+
+  const name=document.createElement("strong");
+  name.textContent=p.name;
+
+  const details=document.createElement("small");
+  details.textContent=
+   "Costo: "+money(p.cost)+
+   " | Venta: "+money(p.price)+
+   " | Ganancia: "+money(p.price-p.cost)+
+   " | Existencias: "+p.stock;
+
+  const quantity=document.createElement("input");
+  quantity.type="number";
+  quantity.min="1";
+  quantity.step="1";
+  quantity.max=p.stock;
+  quantity.value="1";
+  quantity.placeholder="Cantidad a vender";
+  quantity.disabled=p.stock<=0;
+
+  const sell=document.createElement("button");
+  sell.type="button";
+  sell.textContent="Registrar venta";
+  sell.disabled=p.stock<=0;
+
+  sell.addEventListener("click",()=>{
+   const qty=Number(quantity.value);
+
+   if(!Number.isInteger(qty)||qty<=0||qty>p.stock){
+    alert("Cantidad no válida o existencias insuficientes.");
+    return;
+   }
+
+   if(!confirm("¿Registrar la venta de "+qty+" unidad(es) de "+p.name+"?"))return;
+
+   const now=new Date();
+   const date=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+
+   records.push({
+    id:Date.now(),
+    type:"income",
+    description:"Venta: "+p.name,
+    amount:p.price*qty,
+    date
+   });
+
+   records.push({
+    id:Date.now()+1,
+    type:"expense",
+    description:"Costo de venta: "+p.name,
+    amount:p.cost*qty,
+    date
+   });
+
+   p.stock-=qty;
+
+   save();
+   saveProducts();
+
+   alert("Venta registrada correctamente.");
+  });
+
+  info.append(name,document.createElement("br"),details);
+  div.append(info,quantity,sell);
+  list.append(div);
+ });
+                  }
+                  
+
+$("productForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const name=$("productName").value.trim();
+ const cost=Number($("productCost").value);
+ const price=Number($("productPrice").value);
+ const stock=Number($("productStock").value);
+
+ if(!name||!Number.isFinite(cost)||cost<=0||
+ !Number.isFinite(price)||price<=0||
+ !Number.isInteger(stock)||stock<0){
+  alert("Revisa los datos del producto.");
+  return;
+ }
+
+ products.push({
+  id:Date.now(),
+  name,
+  cost,
+  price,
+  stock
+ });
+
+ saveProducts();
+ $("productForm").reset();
+ alert("Producto guardado correctamente.");
+});
+ 
 
 function backup(){
+ const data={
+  records:records,
+  products:products
+ };
+
  const blob=new Blob(
-  [JSON.stringify(records,null,2)],
+  [JSON.stringify(data,null,2)],
   {type:"application/json"}
  );
 
@@ -306,7 +460,11 @@ $("restore").addEventListener("change",e=>{
   try{
    const data=JSON.parse(reader.result);
 
-   if(!Array.isArray(data)||!data.every(x=>
+   const restoredRecords=Array.isArray(data)?data:data.records;
+   const restoredProducts=Array.isArray(data)?[]:data.products;
+
+   if(!Array.isArray(restoredRecords)||
+   !restoredRecords.every(x=>
     ["income","expense"].includes(x.type)&&
     typeof x.description==="string"&&
     Number.isFinite(x.amount)&&
@@ -314,9 +472,24 @@ $("restore").addEventListener("change",e=>{
     typeof x.date==="string"
    ))throw Error();
 
-   if(confirm("¿Reemplazar los movimientos actuales por esta copia?")){
-    records=data;
-    save();
+   if(!Array.isArray(restoredProducts)||
+   !restoredProducts.every(p=>
+    typeof p.name==="string"&&
+    Number.isFinite(p.cost)&&p.cost>0&&
+    Number.isFinite(p.price)&&p.price>0&&
+    Number.isInteger(p.stock)&&p.stock>=0
+   ))throw Error();
+
+   if(confirm("¿Reemplazar los movimientos y productos actuales por esta copia?")){
+    records=restoredRecords;
+    products=restoredProducts;
+
+    localStorage.setItem(KEY,JSON.stringify(records));
+    localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+
+    render();
+    renderProducts();
+
     alert("Copia recuperada correctamente.");
    }
   }catch(err){
@@ -328,8 +501,10 @@ $("restore").addEventListener("change",e=>{
  reader.readAsText(file);
 });
 
-render();
 
+render();
+renderProducts();
+ 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("./sw.js")
