@@ -1,5 +1,5 @@
 
-const CACHE = "mi-negocio-v3";
+const CACHE = "mi-negocio-v4";
 
 const ARCHIVOS = [
   "./",
