@@ -181,7 +181,19 @@ function render(){
   value.className=x.type==="income"?"income":"expense";
   value.textContent=(x.type==="income"?"+":"-")+money(x.amount);
 
-  div.append(left,value);
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.textContent="Eliminar";
+  remove.className="secondary";
+
+  remove.addEventListener("click",()=>{
+   if(confirm("¿Eliminar este movimiento?")){
+    records=records.filter(r=>r.id!==x.id);
+    save();
+   }
+  });
+
+  div.append(left,value,remove);
   $("list").append(div);
  });
 }
