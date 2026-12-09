@@ -79,19 +79,53 @@ h2{font-size:18px;margin:0 0 12px}
 <main>
 <section class="card">
 <h2>Resumen del negocio</h2>
+
 <div class="grid">
 <div class="total">
-<small>Ingresos</small>
+<small>Ingresos totales</small>
 <strong id="income">0 CUP</strong>
 </div>
+
 <div class="total">
-<small>Gastos</small>
+<small>Gastos totales</small>
 <strong id="expenses">0 CUP</strong>
 </div>
 </div>
+
 <div class="total">
 <small>Balance disponible</small>
 <strong id="balance">0 CUP</strong>
+</div>
+
+<h3>Resumen de hoy</h3>
+<div class="grid">
+<div class="total">
+<small>Ventas de hoy</small>
+<strong id="todayIncome">0 CUP</strong>
+</div>
+
+<div class="total">
+<small>Gastos de hoy</small>
+<strong id="todayExpenses">0 CUP</strong>
+</div>
+</div>
+
+<h3>Resumen del mes</h3>
+<div class="grid">
+<div class="total">
+<small>Ventas del mes</small>
+<strong id="monthIncome">0 CUP</strong>
+</div>
+
+<div class="total">
+<small>Gastos del mes</small>
+<strong id="monthExpenses">0 CUP</strong>
+</div>
+</div>
+
+<div class="total">
+<small>Ganancia neta del mes</small>
+<strong id="monthProfit">0 CUP</strong>
 </div>
 </section>
 
@@ -156,6 +190,32 @@ function render(){
  $("income").textContent=money(income);
  $("expenses").textContent=money(expenses);
  $("balance").textContent=money(income-expenses);
+
+ const now=new Date();
+const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const month=today.slice(0,7);
+
+ const todayIncome=records
+ .filter(x=>x.type==="income"&&x.date===today)
+ .reduce((s,x)=>s+x.amount,0);
+
+ const todayExpenses=records
+ .filter(x=>x.type==="expense"&&x.date===today)
+ .reduce((s,x)=>s+x.amount,0);
+
+ const monthIncome=records
+ .filter(x=>x.type==="income"&&x.date.startsWith(month))
+ .reduce((s,x)=>s+x.amount,0);
+
+ const monthExpenses=records
+ .filter(x=>x.type==="expense"&&x.date.startsWith(month))
+ .reduce((s,x)=>s+x.amount,0);
+
+ $("todayIncome").textContent=money(todayIncome);
+ $("todayExpenses").textContent=money(todayExpenses);
+ $("monthIncome").textContent=money(monthIncome);
+ $("monthExpenses").textContent=money(monthExpenses);
+ $("monthProfit").textContent=money(monthIncome-monthExpenses);
 
  $("list").innerHTML="";
 
