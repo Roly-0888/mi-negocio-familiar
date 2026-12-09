@@ -27,7 +27,7 @@ h2{font-size:18px;margin:0 0 12px}
 .expense{color:#c33b35;font-weight:bold}
 small{color:#718078}
 </style>
-</head>
+<link rel="manifest" href="manifest.json">
 <body>
 <header>
 <h1>Mi Negocio Familiar</h1>
@@ -166,5 +166,11 @@ reader.readAsText(file);
 });
 render();
 </script>
-</body>
+</b<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>ody>
 </html>
