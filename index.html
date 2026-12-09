@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173c32">
+<title>Mi Negocio Familiar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f2;color:#26352d;font-family:Arial,sans-serif}
+header{background:#173c32;color:white;padding:24px 18px}
+header h1{margin:0;font-size:24px}
+header p{margin:7px 0 0;color:#d4e5d9}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:17px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.total{background:#e6f1e9;padding:13px;border-radius:10px}
+.total small{display:block;color:#52675a}
+.total strong{font-size:21px;display:block;margin-top:7px}
+input,select,button{width:100%;padding:13px;margin-top:8px;border:1px solid #ccd6ce;border-radius:9px;font-size:16px}
+button{background:#245b43;color:white;border:0;font-weight:bold}
+.secondary{background:#e8eee9;color:#214532}
+h2{font-size:18px;margin:0 0 12px}
+.item{border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:8px}
+.income{color:#16834b;font-weight:bold}
+.expense{color:#c33b35;font-weight:bold}
+small{color:#718078}
+</style>
+</head>
+<body>
+<header>
+<h1>Mi Negocio Familiar</h1>
+<p>Organizando nuestro esfuerzo, construyendo nuestro futuro ❤️</p>
+</header>
+<main>
+<section class="card">
+<h2>Resumen del negocio</h2>
+<div class="grid">
+<div class="total"><small>Ingresos</small><strong id="income">0 CUP</strong></div>
+<div class="total"><small>Gastos</small><strong id="expenses">0 CUP</strong></div>
+</div>
+<div class="total" style="margin-top:10px">
+<small>Balance disponible</small>
+<strong id="balance">0 CUP</strong>
+</div>
+</section>
+
+<section class="card">
+<h2>Registrar movimiento</h2>
+<form id="form">
+<select id="type">
+<option value="income">Ingreso / Venta</option>
+<option value="expense">Gasto</option>
+</select>
+<input id="description" placeholder="Descripción del movimiento" required>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Cantidad en CUP" required>
+<input id="date" type="date" required>
+<button type="submit">Guardar movimiento</button>
+</form>
+</section>
+
+<section class="card">
+<h2>Movimientos registrados</h2>
+<div id="list"><small>Aún no hay movimientos.</small></div>
+</section>
+
+<section class="card">
+<h2>Copias de seguridad</h2>
+<button type="button" onclick="backup()">Crear copia de seguridad</button>
+<button type="button" class="secondary" onclick="document.getElementById('restore').click()">Recuperar copia</button>
+<input type="file" id="restore" accept=".json,application/json" hidden>
+<small>Guarda tus datos en un archivo para recuperarlos cuando lo necesites.</small>
+</section>
+</main>
+
+<script>
+const KEY="negocio_familiar_v1";
+let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(records))records=[]}catch(e){records=[]}
+
+const $=id=>document.getElementById(id);
+$("date").value=new Date().toISOString().slice(0,10);
+
+function money(n){
+return Number(n).toLocaleString("es-ES",{maximumFractionDigits:2})+" CUP";
+}
+function save(){
+localStorage.setItem(KEY,JSON.stringify(records));
+render();
+}
+function render(){
+let income=records.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0);
+let expenses=records.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0);
+$("income").textContent=money(income);
+$("expenses").textContent=money(expenses);
+$("balance").textContent=money(income-expenses);
+$("list").innerHTML="";
+if(!records.length){
+$("list").innerHTML="<small>Aún no hay movimientos.</small>";
+return;
+}
+[...records].reverse().forEach(x=>{
+let div=document.createElement("div");
+div.className="item";
+let left=document.createElement("div");
+let title=document.createElement("strong");
+title.textContent=x.description;
+let date=document.createElement("small");
+date.textContent=x.date;
+left.append(title,document.createElement("br"),date);
+let value=document.createElement("span");
+value.className=x.type==="income"?"income":"expense";
+value.textContent=(x.type==="income"?"+":"-")+money(x.amount);
+div.append(left,value);
+$("list").append(div);
+});
+}
+$("form").addEventListener("submit",e=>{
+e.preventDefault();
+let description=$("description").value.trim();
+let amount=Number($("amount").value);
+if(!description||!Number.isFinite(amount)||amount<=0)return;
+records.push({
+id:Date.now(),
+type:$("type").value,
+description,
+amount,
+date:$("date").value
+});
+save();
+$("description").value="";
+$("amount").value="";
+alert("Movimiento guardado correctamente.");
+});
+function backup(){
+let blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="respaldo-mi-negocio-familiar.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+$("restore").addEventListener("change",e=>{
+let file=e.target.files[0];
+if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let data=JSON.parse(reader.result);
+if(!Array.isArray(data)||!data.every(x=>
+["income","expense"].includes(x.type)&&
+typeof x.description==="string"&&
+Number.isFinite(x.amount)&&x.amount>0&&
+typeof x.date==="string"))throw Error();
+if(confirm("¿Deseas reemplazar los movimientos actuales por esta copia?")){
+records=data;
+save();
+alert("Copia recuperada correctamente.");
+}
+}catch(err){alert("El archivo no es una copia válida.");}
+e.target.value="";
+};
+reader.readAsText(file);
+});
+render();
+</script>
+</body>
+</html>
