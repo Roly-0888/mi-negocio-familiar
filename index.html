@@ -1,518 +1,616 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#173c32">
-<link rel="manifest" href="./manifest.json">
-<title>Mi Negocio Familiar</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#f2f5f2;
- color:#26352d;
- font-family:Arial,sans-serif;
-}
-header{
- background:#173c32;
- color:white;
- padding:24px 18px;
-}
-header h1{margin:0;font-size:24px}
-header p{color:#d4e5d9}
-main{padding:16px;max-width:650px;margin:auto}
-.card{
- background:white;
- padding:17px;
- border-radius:14px;
- margin-bottom:15px;
- box-shadow:0 2px 8px #0000000c;
-}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.total{
- background:#e6f1e9;
- padding:13px;
- border-radius:10px;
- margin-top:8px;
-}
-.total small{display:block;color:#52675a}
-.total strong{font-size:20px;display:block;margin-top:7px}
-input,select,button{
- width:100%;
- padding:13px;
- margin-top:8px;
- border:1px solid #ccd6ce;
- border-radius:9px;
- font-size:16px;
-}
-button{
- background:#245b43;
- color:white;
- border:0;
- font-weight:bold;
-}
-.secondary{background:#e8eee9;color:#214532}
-.danger{background:#a83b35}
-.item{
- border-bottom:1px solid #eee;
- padding:12px 0;
- display:flex;
- justify-content:space-between;
- gap:8px;
-}
-.income{color:#16834b;font-weight:bold}
-.expense{color:#c33b35;font-weight:bold}
-small{color:#718078}
-h2{font-size:18px;margin:0 0 12px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="Control sencillo de ingresos, gastos e inventario para Mi Negocio Familiar.">
+  <link rel="manifest" href="./manifest.json">
+  <title>Mi Negocio Familiar</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#20312b;background:#f3f6f4;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;padding:14px 11px 34px}
+    header{max-width:960px;margin:0 auto 14px;background:#173b32;color:#fff;padding:21px 17px;border-radius:16px}
+    header h1{margin:0 0 6px;font-size:25px}
+    header p{margin:0;color:#dce9e2;font-size:14px;line-height:1.45}
+    main{max-width:960px;margin:0 auto;display:grid;gap:13px}
+    .card{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:15px;box-shadow:0 2px 8px #173b320c}
+    h2{font-size:19px;margin:0 0 12px;color:#173b32}
+    h3{font-size:16px;margin:15px 0 9px;color:#28483d}
+    p{line-height:1.45}
+    .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .metric{background:#f1f6f2;border-radius:11px;padding:11px;min-width:0}
+    .metric span{display:block;font-size:12px;color:#5c7066;margin-bottom:6px}
+    .metric strong{font-size:17px;overflow-wrap:anywhere}
+    .metric.balance{background:#e6f1e9}
+    form{display:grid;gap:10px}
+    input,select,button{font:inherit}
+    input,select{width:100%;min-height:43px;padding:10px;border:1px solid #cbd8d0;border-radius:9px;background:#fff;color:#20312b}
+    button{border:0;border-radius:9px;background:#21664d;color:#fff;padding:10px 13px;min-height:41px;font-weight:700;cursor:pointer}
+    button.secondary{background:#e8efeb;color:#234638}
+    button.danger{background:#a33a35;color:#fff}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .form-grid .full{grid-column:1/-1}
+    .item{display:grid;gap:10px;padding:12px 0;border-top:1px solid #e7ece8}
+    .item:first-child{border-top:0}
+    .item strong{font-size:15px;overflow-wrap:anywhere}
+    .item small{display:block;color:#5c7066;line-height:1.5;margin-top:4px}
+    .actions{display:flex;gap:7px;flex-wrap:wrap}
+    .actions button{flex:1 1 125px}
+    .controls{display:grid;gap:7px;min-width:0}
+    .muted{color:#64766d;font-size:13px;line-height:1.5;margin:0 0 10px}
+    .empty{color:#64766d;font-size:14px;padding:8px 0;margin:0}
+    .notice{background:#fff5df;border:1px solid #f1dfb6;color:#624b1d;border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.45;margin:0 0 9px}
+    .low{display:inline-block;background:#fff0dc;color:#8a4b08;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;margin-top:5px}
+    .good{display:inline-block;background:#e8f3eb;color:#286044;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;margin-top:5px}
+    .backup-row{display:grid;gap:10px}
+    .file-label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+    .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .report-result{background:#f1f6f2;border-radius:10px;padding:10px;margin-top:10px}
+    .report-result p{display:flex;justify-content:space-between;gap:8px;margin:6px 0;font-size:14px}
+    .report-result strong{overflow-wrap:anywhere;text-align:right}
+    footer{max-width:960px;margin:15px auto 0;text-align:center;color:#718078;font-size:12px}
+    @media(min-width:680px){
+      .summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .item{grid-template-columns:minmax(0,1fr) minmax(220px,290px);align-items:center}
+      .controls{grid-template-columns:1fr 1fr}
+      .controls input{grid-column:1/-1}
+      .actions{justify-content:flex-end}
+    }
+  </style>
 </head>
-
 <body>
-<header>
-<h1>Mi Negocio Familiar</h1>
-<p>Organizando nuestro esfuerzo, construyendo nuestro futuro ❤️</p>
-</header>
-
-<main>
-<section class="card">
-<h2>Resumen del negocio</h2>
-
-<div class="grid">
-<div class="total">
-<small>Ingresos totales</small>
-<strong id="income">0 CUP</strong>
-</div>
-
-<div class="total">
-<small>Gastos totales</small>
-<strong id="expenses">0 CUP</strong>
-</div>
-</div>
-
-<div class="total">
-<small>Balance disponible</small>
-<strong id="balance">0 CUP</strong>
-</div>
-
-<h3>Resumen de hoy</h3>
-<div class="grid">
-<div class="total">
-<small>Ventas de hoy</small>
-<strong id="todayIncome">0 CUP</strong>
-</div>
-
-<div class="total">
-<small>Gastos de hoy</small>
-<strong id="todayExpenses">0 CUP</strong>
-</div>
-</div>
-
-<h3>Resumen del mes</h3>
-<div class="grid">
-<div class="total">
-<small>Ventas del mes</small>
-<strong id="monthIncome">0 CUP</strong>
-</div>
-
-<div class="total">
-<small>Gastos del mes</small>
-<strong id="monthExpenses">0 CUP</strong>
-</div>
-</div>
-
-<div class="total">
-<small>Ganancia neta del mes</small>
-<strong id="monthProfit">0 CUP</strong>
-</div>
-</section>
-
-<section class="card">
-<h2>Registrar movimiento</h2>
-<form id="form">
-<select id="type">
-<option value="income">Ingreso / Venta</option>
-<option value="expense">Gasto</option>
-</select>
-<input id="description" placeholder="Descripción" required>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="Cantidad en CUP" required>
-<input id="date" type="date" required>
-<button type="submit">Guardar movimiento</button>
-</form>
-</section>
-
- 
-<section class="card">
-<h2>📦 Inventario de productos</h2>
-
-<form id="productForm">
-<input id="productName" placeholder="Nombre del producto" required>
-
-<input id="productCost" type="number" min="0.01" step="0.01" placeholder="Costo de elaboración o compra (CUP)" required>
-
-<input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Precio de venta (CUP)" required>
-
-<input id="productStock" type="number" min="0" step="1" placeholder="Cantidad disponible" required>
-
-<button type="submit">Guardar producto</button>
-</form>
-
-<h3>Productos registrados</h3>
-<div id="productList">
-<small>Aún no hay productos.</small>
-</div>
- </section>
- 
-<section class="card">
-<h2>Historial de movimientos</h2>
-<div id="list"><small>Aún no hay movimientos.</small></div>
-</section>
-
-<section class="card">
-<h2>Copias de seguridad</h2>
-<button type="button" onclick="backup()">Crear copia de seguridad</button>
-<button type="button" class="secondary" onclick="document.getElementById('restore').click()">Recuperar copia</button>
-<input type="file" id="restore" accept=".json,application/json" hidden>
-<small>Guarda tus datos en un archivo para recuperarlos cuando lo necesites.</small>
-</section>
-</main>
-
-<script>
-const KEY="negocio_familiar_v1";
-let records=[];
-
-try{
- records=JSON.parse(localStorage.getItem(KEY)||"[]");
- if(!Array.isArray(records))records=[];
-}catch(e){
- records=[];
-}
-
- const PRODUCT_KEY="negocio_productos_v1";
-let products=[];
-
-try{
- products=JSON.parse(localStorage.getItem(PRODUCT_KEY)||"[]");
- if(!Array.isArray(products))products=[];
-}catch(e){
- products=[];
- }
- 
-const $=id=>document.getElementById(id);
-$("date").value=new Date().toISOString().slice(0,10);
-
-function money(n){
- return Number(n).toLocaleString("es-ES",{maximumFractionDigits:2})+" CUP";
-}
-
-function save(){
- localStorage.setItem(KEY,JSON.stringify(records));
- render();
-}
-
-function render(){
- const income=records.filter(x=>x.type==="income")
- .reduce((s,x)=>s+x.amount,0);
-
- const expenses=records.filter(x=>x.type==="expense")
- .reduce((s,x)=>s+x.amount,0);
-
- $("income").textContent=money(income);
- $("expenses").textContent=money(expenses);
- $("balance").textContent=money(income-expenses);
-
- const now=new Date();
-const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-const month=today.slice(0,7);
-
- const todayIncome=records
- .filter(x=>x.type==="income"&&x.date===today)
- .reduce((s,x)=>s+x.amount,0);
-
- const todayExpenses=records
- .filter(x=>x.type==="expense"&&x.date===today)
- .reduce((s,x)=>s+x.amount,0);
-
- const monthIncome=records
- .filter(x=>x.type==="income"&&x.date.startsWith(month))
- .reduce((s,x)=>s+x.amount,0);
-
- const monthExpenses=records
- .filter(x=>x.type==="expense"&&x.date.startsWith(month))
- .reduce((s,x)=>s+x.amount,0);
-
- $("todayIncome").textContent=money(todayIncome);
- $("todayExpenses").textContent=money(todayExpenses);
- $("monthIncome").textContent=money(monthIncome);
- $("monthExpenses").textContent=money(monthExpenses);
- $("monthProfit").textContent=money(monthIncome-monthExpenses);
-
- $("list").innerHTML="";
-
- if(!records.length){
-  $("list").innerHTML="<small>Aún no hay movimientos.</small>";
-  return;
- }
-
- [...records].reverse().forEach(x=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const left=document.createElement("div");
-  const title=document.createElement("strong");
-  title.textContent=x.description;
-
-  const date=document.createElement("small");
-  date.textContent=x.date;
-
-  left.append(title,document.createElement("br"),date);
-
-  const value=document.createElement("span");
-  value.className=x.type==="income"?"income":"expense";
-  value.textContent=(x.type==="income"?"+":"-")+money(x.amount);
-
-  const remove=document.createElement("button");
-  remove.type="button";
-  remove.textContent="Eliminar";
-  remove.className="secondary";
-
-  remove.addEventListener("click",()=>{
-   if(confirm("¿Eliminar este movimiento?")){
-    records=records.filter(r=>r.id!==x.id);
-    save();
-   }
-  });
-
-  div.append(left,value,remove);
-  $("list").append(div);
- });
-}
-
-$("form").addEventListener("submit",e=>{
- e.preventDefault();
-
- const description=$("description").value.trim();
- const amount=Number($("amount").value);
-
- if(!description||!Number.isFinite(amount)||amount<=0)return;
-
- records.push({
-  id:Date.now(),
-  type:$("type").value,
-  description,
-  amount,
-  date:$("date").value
- });
-
- save();
- $("description").value="";
- $("amount").value="";
- alert("Movimiento guardado correctamente.");
-});
-function saveProducts(){
- localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
- renderProducts();
-}
-
-
-function renderProducts(){
- const list=$("productList");
- list.innerHTML="";
-
- if(!products.length){
-  list.innerHTML="<small>Aún no hay productos.</small>";
-  return;
- }
-
- products.forEach(p=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const info=document.createElement("div");
-
-  const name=document.createElement("strong");
-  name.textContent=p.name;
-
-  const details=document.createElement("small");
-  details.textContent=
-   "Costo: "+money(p.cost)+
-   " | Venta: "+money(p.price)+
-   " | Ganancia: "+money(p.price-p.cost)+
-   " | Existencias: "+p.stock;
-
-  const quantity=document.createElement("input");
-  quantity.type="number";
-  quantity.min="1";
-  quantity.step="1";
-  quantity.max=p.stock;
-  quantity.value="1";
-  quantity.placeholder="Cantidad a vender";
-  quantity.disabled=p.stock<=0;
-
-  const sell=document.createElement("button");
-  sell.type="button";
-  sell.textContent="Registrar venta";
-  sell.disabled=p.stock<=0;
-
-  sell.addEventListener("click",()=>{
-   const qty=Number(quantity.value);
-
-   if(!Number.isInteger(qty)||qty<=0||qty>p.stock){
-    alert("Cantidad no válida o existencias insuficientes.");
-    return;
-   }
-
-   if(!confirm("¿Registrar la venta de "+qty+" unidad(es) de "+p.name+"?"))return;
-
-   const now=new Date();
-   const date=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-
-   records.push({
-    id:Date.now(),
-    type:"income",
-    description:"Venta: "+p.name,
-    amount:p.price*qty,
-    date
-   });
-
-   records.push({
-    id:Date.now()+1,
-    type:"expense",
-    description:"Costo de venta: "+p.name,
-    amount:p.cost*qty,
-    date
-   });
-
-   p.stock-=qty;
-
-   save();
-   saveProducts();
-
-   alert("Venta registrada correctamente.");
-  });
-
-  info.append(name,document.createElement("br"),details);
-  div.append(info,quantity,sell);
-  list.append(div);
- });
-                  }
-                  
-
-$("productForm").addEventListener("submit",e=>{
- e.preventDefault();
-
- const name=$("productName").value.trim();
- const cost=Number($("productCost").value);
- const price=Number($("productPrice").value);
- const stock=Number($("productStock").value);
-
- if(!name||!Number.isFinite(cost)||cost<=0||
- !Number.isFinite(price)||price<=0||
- !Number.isInteger(stock)||stock<0){
-  alert("Revisa los datos del producto.");
-  return;
- }
-
- products.push({
-  id:Date.now(),
-  name,
-  cost,
-  price,
-  stock
- });
-
- saveProducts();
- $("productForm").reset();
- alert("Producto guardado correctamente.");
-});
- 
-
-function backup(){
- const data={
-  records:records,
-  products:products
- };
-
- const blob=new Blob(
-  [JSON.stringify(data,null,2)],
-  {type:"application/json"}
- );
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download="respaldo-mi-negocio-familiar.json";
- a.click();
-
- URL.revokeObjectURL(url);
-}
-
-$("restore").addEventListener("change",e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- const reader=new FileReader();
-
- reader.onload=()=>{
-  try{
-   const data=JSON.parse(reader.result);
-
-   const restoredRecords=Array.isArray(data)?data:data.records;
-   const restoredProducts=Array.isArray(data)?[]:data.products;
-
-   if(!Array.isArray(restoredRecords)||
-   !restoredRecords.every(x=>
-    ["income","expense"].includes(x.type)&&
-    typeof x.description==="string"&&
-    Number.isFinite(x.amount)&&
-    x.amount>0&&
-    typeof x.date==="string"
-   ))throw Error();
-
-   if(!Array.isArray(restoredProducts)||
-   !restoredProducts.every(p=>
-    typeof p.name==="string"&&
-    Number.isFinite(p.cost)&&p.cost>0&&
-    Number.isFinite(p.price)&&p.price>0&&
-    Number.isInteger(p.stock)&&p.stock>=0
-   ))throw Error();
-
-   if(confirm("¿Reemplazar los movimientos y productos actuales por esta copia?")){
-    records=restoredRecords;
-    products=restoredProducts;
-
-    localStorage.setItem(KEY,JSON.stringify(records));
-    localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+  <header>
+    <h1>Mi Negocio Familiar</h1>
+    <p>Control sencillo de tu negocio · Moneda principal: CUP · Los datos se guardan en este teléfono.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Resumen del negocio</h2>
+      <div class="summary">
+        <div class="metric"><span>Ingresos totales</span><strong id="income">0 CUP</strong></div>
+        <div class="metric"><span>Gastos totales</span><strong id="expenses">0 CUP</strong></div>
+        <div class="metric balance"><span>Balance general</span><strong id="balance">0 CUP</strong></div>
+        <div class="metric"><span>Resultado del mes</span><strong id="monthProfit">0 CUP</strong></div>
+        <div class="metric"><span>Ingresos de hoy</span><strong id="todayIncome">0 CUP</strong></div>
+        <div class="metric"><span>Gastos de hoy</span><strong id="todayExpenses">0 CUP</strong></div>
+        <div class="metric"><span>Ingresos del mes</span><strong id="monthIncome">0 CUP</strong></div>
+        <div class="metric"><span>Gastos del mes</span><strong id="monthExpenses">0 CUP</strong></div>
+      </div>
+      <p class="muted" style="margin-top:10px">El resultado se calcula restando los gastos registrados a los ingresos registrados.</p>
+    </section>
+
+    <section class="card">
+      <h2>Registrar ingreso o gasto</h2>
+      <form id="recordForm">
+        <div class="form-grid">
+          <select id="type" aria-label="Tipo de movimiento">
+            <option value="income">Ingreso</option>
+            <option value="expense">Gasto</option>
+          </select>
+          <input id="date" type="date" required aria-label="Fecha">
+          <input class="full" id="description" type="text" maxlength="120" placeholder="Descripción del movimiento" required>
+          <input class="full" id="amount" type="number" min="0.01" step="0.01" placeholder="Importe en CUP" required>
+        </div>
+        <button type="submit">Guardar movimiento</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Historial de movimientos</h2>
+      <p class="muted">Puedes corregir o eliminar un movimiento. Si corriges una venta o una compra antigua, el inventario no se ajustará automáticamente.</p>
+      <div id="list"><p class="empty">Aún no hay movimientos.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Informes por período</h2>
+      <p class="muted">Selecciona las fechas para consultar ingresos, gastos y resultado del período.</p>
+      <div class="report-grid">
+        <div><label class="file-label" for="reportStart">Desde</label><input id="reportStart" type="date"></div>
+        <div><label class="file-label" for="reportEnd">Hasta</label><input id="reportEnd" type="date"></div>
+      </div>
+      <button id="reportButton" type="button" style="margin-top:10px;width:100%">Consultar período</button>
+      <div id="reportResult" class="report-result" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>📦 Inventario de productos</h2>
+      <form id="productForm">
+        <input id="productName" type="text" maxlength="100" placeholder="Nombre del producto" required>
+        <div class="form-grid">
+          <input id="productCost" type="number" min="0.01" step="0.01" placeholder="Costo unitario (CUP)" required>
+          <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Precio de venta (CUP)" required>
+          <input class="full" id="productStock" type="number" min="0" step="1" placeholder="Cantidad disponible" required>
+        </div>
+        <button type="submit">Guardar producto</button>
+      </form>
+      <h3>Productos registrados</h3>
+      <div id="lowStockNotice" class="notice" hidden></div>
+      <div id="productList"><p class="empty">Aún no hay productos.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Copias de seguridad</h2>
+      <div class="backup-row">
+        <p class="muted">Guarda una copia de tus movimientos y productos en el teléfono. Conserva el archivo en un lugar seguro. Para recuperar una copia, selecciónala abajo.</p>
+        <button id="backupButton" type="button">Descargar copia de seguridad</button>
+        <div>
+          <label class="file-label" for="restore">Restaurar copia de seguridad</label>
+          <input id="restore" type="file" accept=".json,application/json">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Mi Negocio Familiar · Funciona sin conexión después de cargarla y guardar los datos en este dispositivo.</footer>
+
+  <script>
+    "use strict";
+
+    // IMPORTANTE: estas claves se mantienen para conservar los datos de la versión anterior.
+    const KEY = "negocio_familiar_v1";
+    const PRODUCT_KEY = "negocio_productos_v1";
+    const LOW_STOCK_LIMIT = 3;
+
+    let records = loadArray(KEY);
+    let products = loadArray(PRODUCT_KEY);
+
+    function loadArray(key){
+      try{
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+      }catch(error){
+        return [];
+      }
+    }
+
+    const $ = id => document.getElementById(id);
+
+    function makeId(){
+      return Date.now() + Math.floor(Math.random() * 1000000);
+    }
+
+    function localDate(date = new Date()){
+      return date.getFullYear() + "-" +
+        String(date.getMonth()+1).padStart(2,"0") + "-" +
+        String(date.getDate()).padStart(2,"0");
+    }
+
+    function money(value){
+      return Number(value || 0).toLocaleString("es-ES",{maximumFractionDigits:2}) + " CUP";
+    }
+
+    function saveRecords(){
+      localStorage.setItem(KEY,JSON.stringify(records));
+      render();
+    }
+
+    function saveProducts(){
+      localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+      renderProducts();
+    }
+
+    function sumRecords(items,type){
+      return items.filter(x=>x.type===type)
+        .reduce((sum,x)=>sum+Number(x.amount||0),0);
+    }
+
+    function render(){
+      const income = sumRecords(records,"income");
+      const expenses = sumRecords(records,"expense");
+      const today = localDate();
+      const month = today.slice(0,7);
+      const todayRecords = records.filter(x=>x.date===today);
+      const monthRecords = records.filter(x=>String(x.date||"").slice(0,7)===month);
+      const todayIncome = sumRecords(todayRecords,"income");
+      const todayExpenses = sumRecords(todayRecords,"expense");
+      const monthIncome = sumRecords(monthRecords,"income");
+      const monthExpenses = sumRecords(monthRecords,"expense");
+
+      $("income").textContent = money(income);
+      $("expenses").textContent = money(expenses);
+      $("balance").textContent = money(income-expenses);
+      $("todayIncome").textContent = money(todayIncome);
+      $("todayExpenses").textContent = money(todayExpenses);
+      $("monthIncome").textContent = money(monthIncome);
+      $("monthExpenses").textContent = money(monthExpenses);
+      $("monthProfit").textContent = money(monthIncome-monthExpenses);
+
+      const list = $("list");
+      list.innerHTML = "";
+      if(!records.length){
+        list.innerHTML = '<p class="empty">Aún no hay movimientos.</p>';
+        return;
+      }
+
+      [...records].sort((a,b)=>(String(b.date||"").localeCompare(String(a.date||""))))
+        .forEach(record=>{
+          const item = document.createElement("div");
+          item.className = "item";
+          const info = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = (record.type==="income" ? "Ingreso: " : "Gasto: ") + record.description;
+          const detail = document.createElement("small");
+          detail.textContent = (record.date || "Sin fecha") + " · " + money(record.amount);
+          info.append(title,detail);
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "secondary";
+          edit.textContent = "Editar";
+          edit.addEventListener("click",()=>{
+            const newType = prompt("Tipo de movimiento: escribe ingreso o gasto.",record.type==="income"?"ingreso":"gasto");
+            if(newType===null) return;
+            const normalizedType = newType.trim().toLowerCase();
+            if(!["ingreso","gasto","income","expense"].includes(normalizedType)){
+              alert("Escribe ingreso o gasto.");
+              return;
+            }
+            const newDescription = prompt("Descripción:",record.description);
+            if(newDescription===null) return;
+            const newAmountText = prompt("Importe en CUP:",record.amount);
+            if(newAmountText===null) return;
+            const newDate = prompt("Fecha (AAAA-MM-DD):",record.date);
+            if(newDate===null) return;
+            const newAmount = Number(newAmountText);
+            if(!newDescription.trim()||!Number.isFinite(newAmount)||newAmount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(newDate)){
+              alert("Revisa la descripción, el importe y la fecha.");
+              return;
+            }
+            record.type = (normalizedType==="ingreso"||normalizedType==="income")?"income":"expense";
+            record.description = newDescription.trim();
+            record.amount = newAmount;
+            record.date = newDate;
+            saveRecords();
+            alert("Movimiento actualizado. Recuerda: el inventario no cambia al editar un movimiento.");
+          });
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "danger";
+          remove.textContent = "Eliminar";
+          remove.addEventListener("click",()=>{
+            if(confirm("¿Eliminar este movimiento del historial? Esta acción no modifica las existencias del inventario.")){
+              records = records.filter(x=>x.id!==record.id);
+              saveRecords();
+            }
+          });
+
+          actions.append(edit,remove);
+          item.append(info,actions);
+          list.append(item);
+        });
+    }
+
+    function renderReport(){
+      const start = $("reportStart").value;
+      const end = $("reportEnd").value;
+      const result = $("reportResult");
+      if(!start||!end||start>end){
+        result.textContent = "Selecciona un período válido: la fecha inicial no puede ser posterior a la final.";
+        return;
+      }
+      const filtered = records.filter(x=>x.date>=start&&x.date<=end);
+      const income = sumRecords(filtered,"income");
+      const expenses = sumRecords(filtered,"expense");
+      result.innerHTML = "";
+      const rows = [
+        ["Período",start+" al "+end],
+        ["Movimientos",String(filtered.length)],
+        ["Ingresos",money(income)],
+        ["Gastos",money(expenses)],
+        ["Resultado",money(income-expenses)]
+      ];
+      rows.forEach(([label,value])=>{
+        const p = document.createElement("p");
+        const left = document.createElement("span");
+        const right = document.createElement("strong");
+        left.textContent = label;
+        right.textContent = value;
+        p.append(left,right);
+        result.append(p);
+      });
+    }
+
+    function renderProducts(){
+      const list = $("productList");
+      const lowProducts = products.filter(p=>Number(p.stock)<=LOW_STOCK_LIMIT);
+      const notice = $("lowStockNotice");
+      if(lowProducts.length){
+        notice.hidden = false;
+        notice.textContent = "Atención: " + lowProducts.map(p=>p.name+" ("+p.stock+")").join(", ") +
+          ". Tienen " + LOW_STOCK_LIMIT + " unidades o menos.";
+      }else{
+        notice.hidden = true;
+        notice.textContent = "";
+      }
+
+      list.innerHTML = "";
+      if(!products.length){
+        list.innerHTML = '<p class="empty">Aún no hay productos.</p>';
+        return;
+      }
+
+      products.forEach(product=>{
+        const item = document.createElement("div");
+        item.className = "item";
+        const info = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = product.name;
+        const details = document.createElement("small");
+        details.textContent = "Costo unitario promedio: " + money(product.cost) +
+          " | Venta: " + money(product.price) +
+          " | Diferencia por unidad: " + money(product.price-product.cost) +
+          " | Existencias: " + product.stock;
+        const stockStatus = document.createElement("span");
+        stockStatus.className = Number(product.stock)<=LOW_STOCK_LIMIT ? "low" : "good";
+        stockStatus.textContent = Number(product.stock)<=LOW_STOCK_LIMIT ? "Pocas existencias" : "Existencias disponibles";
+        info.append(name,details,stockStatus);
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const quantity = document.createElement("input");
+        quantity.type = "number";
+        quantity.min = "1";
+        quantity.step = "1";
+        quantity.max = String(product.stock);
+        quantity.value = product.stock>0 ? "1" : "";
+        quantity.placeholder = "Cantidad";
+        quantity.setAttribute("aria-label","Cantidad para vender de "+product.name);
+        quantity.disabled = product.stock<=0;
+
+        const sell = document.createElement("button");
+        sell.type = "button";
+        sell.textContent = "Registrar venta";
+        sell.disabled = product.stock<=0;
+        sell.addEventListener("click",()=>{
+          const qty = Number(quantity.value);
+          if(!Number.isInteger(qty)||qty<=0||qty>product.stock){
+            alert("Cantidad no válida o existencias insuficientes.");
+            return;
+          }
+          if(!confirm("¿Registrar la venta de "+qty+" unidad(es) de "+product.name+"?")) return;
+          // La venta registra el ingreso y descuenta existencias.
+          // El costo se registra como gasto al comprar o reponer para no duplicarlo.
+          records.push({
+            id:makeId(),
+            type:"income",
+            description:"Venta: "+product.name+" ("+qty+" unidad(es))",
+            amount:Number(product.price)*qty,
+            date:localDate()
+          });
+          product.stock -= qty;
+          localStorage.setItem(KEY,JSON.stringify(records));
+          localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+          render();
+          renderProducts();
+          alert("Venta registrada correctamente.");
+        });
+
+        const purchase = document.createElement("button");
+        purchase.type = "button";
+        purchase.className = "secondary";
+        purchase.textContent = "Comprar / reponer";
+        purchase.addEventListener("click",()=>{
+          const qtyText = prompt("¿Cuántas unidades vas a agregar?", "1");
+          if(qtyText===null) return;
+          const qty = Number(qtyText);
+          if(qtyText.trim()===""||!Number.isInteger(qty)||qty<=0){
+            alert("Introduce una cantidad entera mayor que cero.");
+            return;
+          }
+          const costText = prompt("Costo de compra por unidad (CUP):",product.cost);
+          if(costText===null) return;
+          const unitCost = Number(costText);
+          if(!Number.isFinite(unitCost)||unitCost<=0){
+            alert("Introduce un costo unitario válido.");
+            return;
+          }
+          const total = qty*unitCost;
+          if(!confirm("Se agregarán "+qty+" unidades y se registrará un gasto de "+money(total)+". ¿Continuar?")) return;
+          const oldStock = Number(product.stock);
+          const newStock = oldStock+qty;
+          product.cost = ((oldStock*Number(product.cost))+(qty*unitCost))/newStock;
+          product.stock = newStock;
+          records.push({
+            id:makeId(),
+            type:"expense",
+            description:"Compra/reposición: "+product.name+" ("+qty+" unidad(es))",
+            amount:total,
+            date:localDate()
+          });
+          localStorage.setItem(KEY,JSON.stringify(records));
+          localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+          render();
+          renderProducts();
+          alert("Compra registrada y existencias actualizadas.");
+        });
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.textContent = "Editar producto";
+        edit.addEventListener("click",()=>{
+          const newName = prompt("Nombre del producto:",product.name);
+          if(newName===null) return;
+          const costText = prompt("Costo unitario promedio:",product.cost);
+          if(costText===null) return;
+          const priceText = prompt("Precio de venta:",product.price);
+          if(priceText===null) return;
+          const cost = Number(costText);
+          const price = Number(priceText);
+          if(!newName.trim()||!Number.isFinite(cost)||cost<=0||!Number.isFinite(price)||price<=0){
+            alert("Revisa el nombre, el costo y el precio.");
+            return;
+          }
+          product.name = newName.trim();
+          product.cost = cost;
+          product.price = price;
+          saveProducts();
+          alert("Producto actualizado.");
+        });
+
+        const adjust = document.createElement("button");
+        adjust.type = "button";
+        adjust.className = "secondary";
+        adjust.textContent = "Ajustar existencias";
+        adjust.addEventListener("click",()=>{
+          const value = prompt("Nueva cantidad disponible:",product.stock);
+          if(value===null) return;
+          if(value.trim()===""||!Number.isInteger(Number(value))||Number(value)<0){
+            alert("Introduce una cantidad entera válida, igual o mayor que cero.");
+            return;
+          }
+          product.stock = Number(value);
+          saveProducts();
+          alert("Existencias actualizadas.");
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Eliminar producto";
+        remove.addEventListener("click",()=>{
+          if(confirm("¿Eliminar "+product.name+" del inventario? Los movimientos anteriores no se borrarán.")){
+            products = products.filter(x=>x.id!==product.id);
+            saveProducts();
+          }
+        });
+
+        controls.append(quantity,sell,purchase,edit,adjust,remove);
+        item.append(info,controls);
+        list.append(item);
+      });
+    }
+
+    $("date").value = localDate();
+    $("reportStart").value = localDate(new Date(new Date().getFullYear(),new Date().getMonth(),1));
+    $("reportEnd").value = localDate();
+
+    $("recordForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      const type = $("type").value;
+      const description = $("description").value.trim();
+      const amount = Number($("amount").value);
+      const date = $("date").value;
+      if(!description||!Number.isFinite(amount)||amount<=0||!date){
+        alert("Revisa la descripción, el importe y la fecha.");
+        return;
+      }
+      records.push({id:makeId(),type,description,amount,date});
+      saveRecords();
+      $("recordForm").reset();
+      $("date").value = localDate();
+      alert("Movimiento guardado correctamente.");
+    });
+
+    $("productForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      const name = $("productName").value.trim();
+      const cost = Number($("productCost").value);
+      const price = Number($("productPrice").value);
+      const stock = Number($("productStock").value);
+      if(!name||!Number.isFinite(cost)||cost<=0||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){
+        alert("Revisa los datos del producto.");
+        return;
+      }
+      products.push({id:makeId(),name,cost,price,stock});
+      saveProducts();
+      $("productForm").reset();
+      alert("Producto guardado correctamente.");
+    });
+
+    $("reportButton").addEventListener("click",renderReport);
+    $("reportStart").addEventListener("change",renderReport);
+    $("reportEnd").addEventListener("change",renderReport);
+
+    function backup(){
+      const data = {
+        app:"Mi Negocio Familiar",
+        version:2,
+        createdAt:new Date().toISOString(),
+        records,
+        products
+      };
+      const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "respaldo-mi-negocio-familiar.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
+    $("backupButton").addEventListener("click",backup);
+
+    $("restore").addEventListener("change",event=>{
+      const file = event.target.files && event.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const data = JSON.parse(reader.result);
+          // Las copias antiguas que solo contienen movimientos conservan el inventario actual.
+          const oldArrayFormat = Array.isArray(data);
+          const restoredRecords = oldArrayFormat ? data : data.records;
+          const restoredProducts = oldArrayFormat ? products : data.products;
+          if(!Array.isArray(restoredRecords)||!Array.isArray(restoredProducts)) throw new Error("Formato inválido");
+
+          const validRecords = restoredRecords.every(x=>
+            x && ["income","expense"].includes(x.type) &&
+            typeof x.description==="string" &&
+            Number.isFinite(Number(x.amount)) && Number(x.amount)>0 &&
+            typeof x.date==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)
+          );
+          const validProducts = restoredProducts.every(p=>
+            p && typeof p.name==="string" && p.name.trim()!=="" &&
+            Number.isFinite(Number(p.cost)) && Number(p.cost)>0 &&
+            Number.isFinite(Number(p.price)) && Number(p.price)>0 &&
+            Number.isInteger(Number(p.stock)) && Number(p.stock)>=0
+          );
+          if(!validRecords||!validProducts) throw new Error("Datos inválidos");
+
+          if(confirm("¿Reemplazar los movimientos y productos actuales por los de esta copia?")){
+            records = restoredRecords.map(x=>({...x,id:x.id ?? makeId()}));
+            products = restoredProducts.map(p=>({...p,id:p.id ?? makeId()}));
+            localStorage.setItem(KEY,JSON.stringify(records));
+            localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+            render();
+            renderProducts();
+            renderReport();
+            alert("Copia recuperada correctamente.");
+          }
+        }catch(error){
+          alert("El archivo no es una copia válida o está dañado. No se cambiaron los datos actuales.");
+        }
+        event.target.value = "";
+      };
+      reader.onerror = ()=>{
+        alert("No se pudo leer el archivo.");
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    });
 
     render();
     renderProducts();
+    renderReport();
 
-    alert("Copia recuperada correctamente.");
-   }
-  }catch(err){
-   alert("El archivo no es una copia válida.");
-  }
-  e.target.value="";
- };
-
- reader.readAsText(file);
-});
-
-
-render();
-renderProducts();
- 
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-  .catch(error=>console.log("Error de conexión sin Internet:",error));
- });
-}
-</script>
-
+    if("serviceWorker" in navigator){
+      window.addEventListener("load",()=>{
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error=>console.log("Error al registrar el funcionamiento sin Internet:",error));
+      });
+    }
+  </script>
 </body>
-  </html>
-  
+</html>
